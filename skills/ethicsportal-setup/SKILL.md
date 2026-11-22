@@ -63,4 +63,4 @@ The server also offers these steps as the prompt `set_up_channel`. Claude Code s
 - Report content is never available through the MCP server: no descriptions, messages, notes, attachments or reporter identities.
 - You act as the connected person, with their role. A connection ends after 90 days, or when the person ends it under **Connected apps**.
 - Reference: https://ethicsportal.eu/developers/mcp.md
-- If a tool does not work as described, report it with `submit_feedback`.
+- If a tool does not work as described, offer to report it with `submit_feedback`. Send the report only after the person agrees.
