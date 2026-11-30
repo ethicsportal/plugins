@@ -49,14 +49,21 @@ Never ask the person to give you the email code, a password or a token. These st
 
 The server also offers these steps as the prompt `set_up_channel`. Claude Code shows it as a slash command.
 
-1. Call `get_identity`. If `organizations` is empty, ask the person for the organisation's name and call `create_organization`.
-2. The owner must accept the organisation's Data Processing Agreement in a browser. You cannot accept it. The tool result has a `next_step` text with the address to give the person. Until they accept, the organisation's tools answer `agreement_required`.
-3. Call `get_channel_configuration`. Its `missing_fields` lists what the channel still needs. Take the company details from the organisation's own website or registry entry, or ask the person. Never invent them. Show the person what you found and where, before you save it.
-4. Call `update_channel_configuration` with the person's answers. Leave voice recording off unless the person asks for it: EthicsPortal does not recommend it, because a voice can identify the reporter.
-5. If the person names case handlers, invite them with `create_invitation`. An administrator can read reports, so confirm each role with the person.
-6. Call `get_billing_status`. If the organisation has no access yet, call `create_checkout_link` and give the person the link. The person pays on Stripe's page. You never pay.
-7. Call `get_channel`. The channel becomes active by itself once the organisation has access; there is no separate activation step. When `active` is true, give the person `reporting_form_url`: the address of the online reporting form for their staff. `list_documents` returns the policy, privacy notice and poster to publish with it.
+1. Call `get_identity` and follow `next_cursor` to see every organisation you can reach. Resume with an organisation that is already there. Ask the person to choose if more than one could match. An organisation that is not in the list may be outside this connection's consent, so ask before you create another one. Call `create_organization` only when the person needs a new organisation. Ask for its name if you do not have it.
+2. Call `get_channel_configuration`. If it answers `agreement_required`, the person must accept the organisation's Data Processing Agreement in a browser. You cannot accept it. Give the person the address from `next_step`, wait until they say they have accepted, then read the configuration again. Skip this step if no agreement is pending.
+3. `missing_fields` lists what the channel still needs. Use `list_members` to find the administrator membership ID for `compliance_officer_id`, and ask the person who should hold that responsibility. Take missing company details from the organisation's own website or registry entry, or ask the person. Never invent them. Show the person what you found and where, before you save it.
+4. Call `update_channel_configuration` with these details. Leave voice recording off unless the person asks for it: EthicsPortal does not recommend it, because a voice can identify the reporter.
+5. Ask the person who will handle reports. Read `list_members` and `list_invitations`, following `next_cursor`, before you invite anyone. Reuse existing members and pending invitations, and do not send them again. Invite only missing people with `create_invitation`. If the person did not name a role, ask for it: an administrator can read reports.
+6. Call `get_billing_status`. If the organisation has no access yet, call `get_checkout_link` with the interval the person wants and reuse its checkout. Call `create_checkout_link` only when `checkout` is null, then give the person the link. The person pays on the payment page. You never pay.
+7. Call `get_channel`. The channel becomes active by itself once the organisation has access. There is no separate activation step. When `active` is true, give the person `reporting_form_url`, the online reporting form for their staff. Call `list_documents` for the policy, privacy notice and poster to publish with it.
 8. Offer to ask the EthicsPortal team to verify the company details. If the person agrees, show them the message and send it with `send_support_message`. The team answers in the person's support chat and by email.
+
+### If the setup was interrupted
+
+- Read the current state again and do only the steps that are not finished. Keep the settings the person confirmed.
+- When you retry a creation, use the same `idempotency_key` and arguments. Never make a new key for a retry.
+- After a new consent, or after more than 24 hours, look for existing organisations, invitations and checkouts before you create anything.
+- A returned link does not mean the person paid or the channel is active. Check `get_billing_status` and `get_channel`.
 
 ## Limits
 
