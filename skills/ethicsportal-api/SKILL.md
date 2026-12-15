@@ -23,7 +23,7 @@ The API exposes report metadata (status, assignment, deadlines), whistleblowing 
 - Send an `Idempotency-Key` header with every POST, and reuse it when retrying.
 - The contract changes by addition. Ignore unknown response fields, unknown values in fixed-value fields and unknown webhook event types. Breaking changes are announced in the [changelog](https://ethicsportal.eu/developers/changelog.md) with `Deprecation` and `Sunset` headers.
 - Errors have the shape `{"error": {"code": "..."}}`. On `429` or `503`, wait for the `Retry-After` interval. On `403 insufficient_scope`, the `WWW-Authenticate` header names the missing scope.
-- Webhooks: verify `X-EthicsPortal-Signature` (HMAC-SHA256 over the timestamp, a full stop and the raw request bytes) before parsing JSON. Delivery is at least once and unordered, so deduplicate by the `X-EthicsPortal-Event-Id` header.
+- Webhooks: deliveries follow Standard Webhooks. Verify `webhook-signature` with a Standard Webhooks library and the `whsec_` secret, over the raw request bytes, before parsing JSON. Delivery is at least once and unordered, so deduplicate by the `webhook-id` header.
 
 ## Example
 
